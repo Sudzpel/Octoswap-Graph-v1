@@ -10,6 +10,8 @@ import {
   Swap as SwapEvent,
   Token,
   Transaction,
+  LPTransfer,
+  LiquidityPosition,
 } from '../types/schema'
 import { Burn, Mint, Swap, Sync, Transfer } from '../types/templates/Pair/Pair'
 import { updateOctoswapDayData, updatePairDayData, updatePairHourData, updateTokenDayData } from './dayUpdates'
@@ -22,6 +24,7 @@ import {
   ONE_BI,
   ZERO_BD,
   trackDailyActiveUser,
+  createOrUpdateLiquidityPosition,
 } from './helpers'
 
 function isCompleteMint(mintId: string): boolean {
@@ -60,6 +63,7 @@ export function handleTransfer(event: Transfer): void {
     transaction.mints = []
     transaction.burns = []
     transaction.swaps = []
+    transaction.lpTransfers = []
   }
 
   // mints
@@ -207,6 +211,47 @@ export function handleTransfer(event: Transfer): void {
     }
     transaction.burns = burns
     transaction.save()
+  }
+
+  // ---------------------------------------------------------------------------
+  // Track LP transfer history and update per-user balances.
+  // ---------------------------------------------------------------------------
+  let transfers = transaction.lpTransfers
+  if (transfers === null) {
+    transfers = new Array<string>()
+  }
+  let lpTransfer = new LPTransfer(
+    event.transaction.hash
+      .toHexString()
+      .concat('-')
+      .concat(event.logIndex.toString()),
+  )
+  lpTransfer.transaction = transaction.id
+  lpTransfer.pair = pair.id
+  lpTransfer.from = from
+  lpTransfer.to = to
+  lpTransfer.liquidity = value
+  lpTransfer.timestamp = event.block.timestamp
+  lpTransfer.logIndex = event.logIndex
+  lpTransfer.save()
+
+  transfers.push(lpTransfer.id)
+  transaction.lpTransfers = transfers
+
+  if (from.toHexString() != ADDRESS_ZERO && from.toHexString() != pair.id) {
+    let fromPosition: LiquidityPosition = createOrUpdateLiquidityPosition(event.address, from)
+    let updatedFromBalance = fromPosition.liquidityTokenBalance.minus(value)
+    if (updatedFromBalance.lt(ZERO_BD)) {
+      updatedFromBalance = ZERO_BD
+    }
+    fromPosition.liquidityTokenBalance = updatedFromBalance
+    fromPosition.save()
+  }
+
+  if (to.toHexString() != ADDRESS_ZERO && to.toHexString() != pair.id) {
+    let toPosition: LiquidityPosition = createOrUpdateLiquidityPosition(event.address, to)
+    toPosition.liquidityTokenBalance = toPosition.liquidityTokenBalance.plus(value)
+    toPosition.save()
   }
 
   transaction.save()
@@ -417,6 +462,7 @@ export function handleSwap(event: Swap): void {
     transaction.mints = []
     transaction.swaps = []
     transaction.burns = []
+    transaction.lpTransfers = []
   }
   let swaps = transaction.swaps
   let swap = new SwapEvent(

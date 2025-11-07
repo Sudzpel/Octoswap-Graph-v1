@@ -59,8 +59,13 @@ type Pair @entity(immutable: false) {
   createdAtTimestamp: BigInt!
   createdAtBlockNumber: BigInt!
 
+  # liquidity provider stats
+  liquidityProviderCount: BigInt!
+
   # derived fields
   pairHourData: [PairHourData!]! @derivedFrom(field: "pair")
+  liquidityPositions: [LiquidityPosition!]! @derivedFrom(field: "pair")
+  lpTransfers: [LPTransfer!]! @derivedFrom(field: "pair")
   mints: [Mint!]! @derivedFrom(field: "pair")
   burns: [Burn!]! @derivedFrom(field: "pair")
   swaps: [Swap!]! @derivedFrom(field: "pair")
@@ -68,6 +73,7 @@ type Pair @entity(immutable: false) {
 
 type User @entity(immutable: false) {
   id: ID!
+  liquidityPositions: [LiquidityPosition!] @derivedFrom(field: "user")
 }
 
 type Transaction @entity(immutable: false) {
@@ -79,6 +85,25 @@ type Transaction @entity(immutable: false) {
   mints: [Mint!]!
   burns: [Burn!]!
   swaps: [Swap!]!
+  lpTransfers: [LPTransfer!]!
+}
+
+type LPTransfer @entity(immutable: true) {
+  id: ID!
+  transaction: Transaction!
+  timestamp: BigInt!
+  pair: Pair!
+  from: Bytes!
+  to: Bytes!
+  liquidity: BigDecimal!
+  logIndex: BigInt
+}
+
+type LiquidityPosition @entity(immutable: false) {
+  id: ID!
+  user: User!
+  pair: Pair!
+  liquidityTokenBalance: BigDecimal!
 }
 
 type Mint @entity(immutable: true) {
