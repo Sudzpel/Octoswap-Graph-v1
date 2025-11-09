@@ -22,6 +22,7 @@ import {
   createUser,
   FACTORY_ADDRESS,
   ONE_BI,
+  ZERO_BI,
   ZERO_BD,
   trackDailyActiveUser,
   createOrUpdateLiquidityPosition,
@@ -238,20 +239,39 @@ export function handleTransfer(event: Transfer): void {
   transfers.push(lpTransfer.id)
   transaction.lpTransfers = transfers
 
+  let pairCountChanged = false
+
   if (from.toHexString() != ADDRESS_ZERO && from.toHexString() != pair.id) {
     let fromPosition: LiquidityPosition = createOrUpdateLiquidityPosition(event.address, from)
+    let previousFromBalance = fromPosition.liquidityTokenBalance
     let updatedFromBalance = fromPosition.liquidityTokenBalance.minus(value)
     if (updatedFromBalance.lt(ZERO_BD)) {
       updatedFromBalance = ZERO_BD
     }
     fromPosition.liquidityTokenBalance = updatedFromBalance
     fromPosition.save()
+
+    if (!previousFromBalance.equals(ZERO_BD) && updatedFromBalance.equals(ZERO_BD) && pair.liquidityProviderCount.gt(ZERO_BI)) {
+      pair.liquidityProviderCount = pair.liquidityProviderCount.minus(ONE_BI)
+      pairCountChanged = true
+    }
   }
 
   if (to.toHexString() != ADDRESS_ZERO && to.toHexString() != pair.id) {
     let toPosition: LiquidityPosition = createOrUpdateLiquidityPosition(event.address, to)
-    toPosition.liquidityTokenBalance = toPosition.liquidityTokenBalance.plus(value)
+    let previousToBalance = toPosition.liquidityTokenBalance
+    let updatedToBalance = toPosition.liquidityTokenBalance.plus(value)
+    toPosition.liquidityTokenBalance = updatedToBalance
     toPosition.save()
+
+    if (previousToBalance.equals(ZERO_BD) && updatedToBalance.gt(ZERO_BD)) {
+      pair.liquidityProviderCount = pair.liquidityProviderCount.plus(ONE_BI)
+      pairCountChanged = true
+    }
+  }
+
+  if (pairCountChanged) {
+    pair.save()
   }
 
   transaction.save()

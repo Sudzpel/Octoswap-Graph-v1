@@ -1,7 +1,7 @@
 /* eslint-disable prefer-const */
 import { Address, BigDecimal, BigInt } from '@graphprotocol/graph-ts'
 
-import { User, DailyActiveUsers, LiquidityPosition, Pair } from '../types/schema'
+import { User, DailyActiveUsers, LiquidityPosition } from '../types/schema'
 import { Factory as FactoryContract } from '../types/templates/Pair/Factory'
 import { updateDailyActiveUsersCount } from './dayUpdates'
 
@@ -90,10 +90,6 @@ export function createOrUpdateLiquidityPosition(pairAddress: Address, userAddres
   let position = LiquidityPosition.load(id)
 
   if (position === null) {
-    let pair = Pair.load(pairAddress.toHexString())!
-    pair.liquidityProviderCount = pair.liquidityProviderCount.plus(ONE_BI)
-    pair.save()
-
     position = new LiquidityPosition(id)
     position.liquidityTokenBalance = ZERO_BD
     position.pair = pairAddress.toHexString()
