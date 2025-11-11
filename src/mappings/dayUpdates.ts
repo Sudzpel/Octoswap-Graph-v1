@@ -2,8 +2,8 @@
 /* eslint-disable prefer-const */
 import { BigInt, ethereum } from '@graphprotocol/graph-ts'
 
-import { OctoswapDayData, OctoswapFactory, Pair, PairDayData, Token, TokenDayData } from '../types/schema'
-import { PairHourData } from './../types/schema'
+import { OctoswapDayData, OctoswapFactory, Pair, PairDayData, Token, TokenDayData } from '../../generated/schema'
+import { PairHourData } from './../../generated/schema'
 import { FACTORY_ADDRESS, ONE_BI, ZERO_BD, ZERO_BI } from './helpers'
 
 export function updateOctoswapDayData(event: ethereum.Event): OctoswapDayData {

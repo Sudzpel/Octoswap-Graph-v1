@@ -1,7 +1,7 @@
 /* eslint-disable prefer-const */
-import { PairCreated } from '../types/Factory/Factory'
-import { OctoswapFactory, Pair, Token } from '../types/schema'
-import { Pair as PairTemplate } from '../types/templates'
+import { PairCreated } from '../../generated/Factory/Factory'
+import { OctoswapFactory, Pair, Token } from '../../generated/schema'
+import { Pair as PairTemplate } from '../../generated/templates'
 import { FACTORY_ADDRESS, ZERO_BD, ZERO_BI, trackDailyActiveUser } from './helpers'
 
 export function handleNewPair(event: PairCreated): void {

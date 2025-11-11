@@ -10,8 +10,8 @@ import {
   Swap as SwapEvent,
   Token,
   Transaction,
-} from '../types/schema'
-import { Burn, Mint, Swap, Sync, Transfer } from '../types/templates/Pair/Pair'
+} from '../../generated/schema'
+import { Burn, Mint, Swap, Sync, Transfer } from '../../generated/templates/Pair/Pair'
 import { updateOctoswapDayData, updatePairDayData, updatePairHourData, updateTokenDayData } from './dayUpdates'
 import {
   ADDRESS_ZERO,

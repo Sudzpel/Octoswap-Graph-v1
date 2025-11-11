@@ -1,12 +1,12 @@
 /* eslint-disable prefer-const */
 import { Address, BigDecimal, BigInt } from '@graphprotocol/graph-ts'
 
-import { User, DailyActiveUsers } from '../types/schema'
-import { Factory as FactoryContract } from '../types/templates/Pair/Factory'
+import { User, DailyActiveUsers } from '../../generated/schema'
+import { Factory as FactoryContract } from '../../generated/templates/Pair/Factory'
 import { updateDailyActiveUsersCount } from './dayUpdates'
 
 export const ADDRESS_ZERO = '0x0000000000000000000000000000000000000000'
-export const FACTORY_ADDRESS = '0xe26dd94f67Ca3615fcaF6062750147F37Df84F7a'
+export const FACTORY_ADDRESS = '0xCe104732685B9D7b2F07A09d828F6b19786cdA32'
 
 export let ZERO_BI = BigInt.fromI32(0)
 export let ONE_BI = BigInt.fromI32(1)

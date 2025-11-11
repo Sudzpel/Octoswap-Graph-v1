@@ -7,11 +7,11 @@ indexerHints:
 dataSources:
   - kind: ethereum/contract
     name: Factory
-    network: monad-testnet
+    network: monad
     source:
-      address: '0xe26dd94f67Ca3615fcaF6062750147F37Df84F7a'
+      address: '0xCe104732685B9D7b2F07A09d828F6b19786cdA32'
       abi: Factory
-      startBlock: 3208690
+      startBlock: 33816413
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.7
@@ -29,7 +29,7 @@ dataSources:
 templates:
   - kind: ethereum/contract
     name: Pair
-    network: monad-testnet
+    network: monad
     source:
       abi: Pair
     mapping:
