@@ -2,8 +2,6 @@ specVersion: 1.0.0
 description: Octoswap graph
 schema:
   file: ./schema.graphql
-indexerHints:
-  prune: auto
 dataSources:
   - kind: ethereum/contract
     name: Factory

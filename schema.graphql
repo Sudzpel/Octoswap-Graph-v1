@@ -64,6 +64,21 @@ type Pair @entity(immutable: false) {
   mints: [Mint!]! @derivedFrom(field: "pair")
   burns: [Burn!]! @derivedFrom(field: "pair")
   swaps: [Swap!]! @derivedFrom(field: "pair")
+  lpTransfers: [LPTransfer!]! @derivedFrom(field: "pair")
+}
+
+type LPTransfer @entity(immutable: true) {
+  # transaction hash + log index
+  id: ID!
+
+  pair: Pair!
+  from: Bytes!
+  to: Bytes!
+  amount: BigDecimal!
+
+  timestamp: BigInt!
+  blockNumber: BigInt!
+  transaction: Bytes!
 }
 
 type User @entity(immutable: false) {

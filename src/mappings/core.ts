@@ -7,6 +7,7 @@ import {
   Mint as MintEvent,
   OctoswapFactory,
   Pair,
+  LPTransfer,
   Swap as SwapEvent,
   Token,
   Transaction,
@@ -207,6 +208,27 @@ export function handleTransfer(event: Transfer): void {
     }
     transaction.burns = burns
     transaction.save()
+  }
+
+  // Track peer-to-peer LP transfers (exclude mint/burn movements)
+  let isMintTransfer = from.toHexString() == ADDRESS_ZERO
+  let isBurnToPair = to.toHexString() == pair.id
+  let isBurnToZeroFromPair = to.toHexString() == ADDRESS_ZERO && from.toHexString() == pair.id
+  if (!isMintTransfer && !isBurnToPair && !isBurnToZeroFromPair) {
+    let transferId = event.transaction.hash
+      .toHexString()
+      .concat('-')
+      .concat(event.logIndex.toString())
+
+    let lpTransfer = new LPTransfer(transferId)
+    lpTransfer.pair = pair.id
+    lpTransfer.from = from
+    lpTransfer.to = to
+    lpTransfer.amount = value
+    lpTransfer.timestamp = event.block.timestamp
+    lpTransfer.blockNumber = event.block.number
+    lpTransfer.transaction = event.transaction.hash
+    lpTransfer.save()
   }
 
   transaction.save()
